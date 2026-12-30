@@ -24,3 +24,21 @@ ffmpeg -i video_raw.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128
 ```
 
 Talablar: Node.js 22, Python 3 (numpy shart emas), FFmpeg, Playwright Chromium.
+
+## 2-qism: «Ekipajni siz yig‘asiz»
+
+36.6 soniya. Bak to‘la, lekin raketa uchmaydi: kabinada hech kim yo‘q. 6 o‘rindan bittasi bolaniki,
+qolgan 5 tasi — kommentga ismini yozib, eng ko‘p layk olgan tomoshabinlarniki. Oxiri 3-qismga ilmoq.
+
+| Fayl | Vazifasi |
+| --- | --- |
+| `qism2/scene.html` | 1-qism sahnasi + kabina ichi, 6 o‘rindiq, raketa orqasidagi ekipaj ro‘yxati, komment kartasi va «EKIPAJ 0/6» HUD. |
+| `qism2/mix.py` | 2-qism miksi → `qism2/mix.wav`; 1-qism musiqasi va effektlaridan ham foydalanadi. |
+| `qism2/audio/` | 2-qism dublyaji va yangi effektlar (dvigatel, tugma, kabina muhiti). |
+
+```bash
+SCENE=qism2/scene.html node render.js video qism2/video_raw.mp4 0 36.6
+python3 qism2/mix.py
+ffmpeg -i qism2/video_raw.mp4 -i qism2/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
+  -movflags +faststart -shortest qism2/raketa_2-qism.mp4
+```

@@ -1,4 +1,4 @@
-// Usage: node render.js stills 0.5,3.0,6 outdir   |   node render.js video out.mp4 [start] [end]
+// Usage: [SCENE=qism2/scene.html] node render.js stills 0.5,3.0,6 outdir   |   node render.js video out.mp4 [start] [end]
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', m => console.log('[page]', m.text()));
   page.on('pageerror', e => console.log('[pageerror]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/scene.html`);
+  await page.goto(`http://127.0.0.1:${port}/${process.env.SCENE || 'scene.html'}`);
   await page.waitForFunction(() => window.sceneReady === true && typeof window.renderFrame === 'function', null, { timeout: 120000 });
 
   const mode = process.argv[2];
