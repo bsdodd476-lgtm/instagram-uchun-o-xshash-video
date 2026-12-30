@@ -1,0 +1,10 @@
+node_modules/
+# render output (rebuild with the commands in README.md)
+video_raw.mp4
+mix.wav
+raketa_1-qism.mp4
+render.log
+*.mp4
+!audio/**
+.env
+.env.*
