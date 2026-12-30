@@ -17,9 +17,9 @@ Blokli 3D uslub: o‘zbek bola-kosmonavt, yoqilg‘isiz raketa va «layk = yoqil
 ```bash
 npm ci
 node render.js stills 0.3,5,12.9,23.5,31.8 stills/   # sinov kadrlari
-node render.js video video_raw.mp4 0 39              # to‘liq video (~12 daqiqa, SwiftShader)
+node render.js video video_raw.mp4 0 39              # to‘liq video (~26 daqiqa, SwiftShader)
 python3 mix.py                                       # audio miks
-ffmpeg -i video_raw.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k \
+ffmpeg -i video_raw.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
   -movflags +faststart -shortest raketa_1-qism.mp4
 ```
 
