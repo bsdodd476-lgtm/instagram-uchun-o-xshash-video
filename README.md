@@ -54,3 +54,14 @@ python3 tandir/mix.py
 ffmpeg -i tandir/video_raw.mp4 -i tandir/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
   -movflags +faststart -shortest tandir/tandir_siri.mp4
 ```
+
+## 3-qism: raketa uchadi
+
+Ekipajdagi 5 ta ism 2-qism kommentlaridan olinadi: eng ko‘p layk olgan beshta ism (`qism3/pick_names.py`).
+Ismlar `qism3/crew.json` ga yoziladi va kabinadagi o‘rindiqlarda hamda raketa yonidagi «EKIPAJ» yozuvida chiqadi.
+Diktor ismlarni ham aytadi: shu qator (`vo2`) joylash kuni yangidan yozdiriladi, keyingi vaqtlar uning uzunligiga qarab suriladi.
+Joylash kunidagi qadamlar `qism3/ERTAGA.md` da.
+
+```bash
+bash qism3/build.sh      # render + mix + mux -> qism3/raketa_3-qism.mp4
+```
