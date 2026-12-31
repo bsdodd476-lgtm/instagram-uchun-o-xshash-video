@@ -1,20 +1,34 @@
 #!/usr/bin/env python3
-"""Audio mix for "Raketa Oyga uchadimi? — 2-qism" (36.6 s).
+"""Audio mix for "Raketa Oyga uchadimi? — 2-qism" (31.15 s).
 
 Voiceover (ElevenLabs, Akmal - Reels & Shorts) on the video timeline, the
 1-qism music track looped under it and ducked by the voice, and SFX from both
-parts. Normalised to -14 LUFS / -1.5 dBTP. Run from the repository root:
+parts. Events are placed in source time and moved through EDL, the same
+edit list as qism2/scene.html; events inside a removed part are dropped.
+Normalised to -14 LUFS / -1.5 dBTP. Run from the repository root:
     python3 qism2/mix.py   ->  qism2/mix.wav
 """
 import subprocess
 
-DUR = 36.6
+EDL = [(0.15, 4.60), (9.15, 21.30), (21.45, 36.0)]
+DUR = sum(b - a for a, b in EDL)
+
+
+def to_out(t):
+    o = 0.0
+    for a, b in EDL:
+        if a <= t < b:
+            return o + t - a
+        o += b - a
+    return None
+
+
 A2, A1 = 'qism2/audio', 'audio'
 VO = [('vo1.mp3', 0.30), ('vo2.mp3', 4.70), ('vo3.mp3', 9.30),
       ('vo4.mp3', 13.20), ('vo5.mp3', 21.70), ('vo6.mp3', 28.90)]
 
 # (path, start s, volume, trim (a, b) or None, fade-out seconds)
-SFX = [(f'{A2}/sfx_engine.mp3', 0.30, 0.8, (0.0, 4.6), 0.7)]   # ignition and roar of the hook
+SFX = [(f'{A2}/sfx_engine.mp3', 0.15, 0.8, (0.0, 4.45), 0.5)]   # ignition and roar of the hook
 for p in [5.35, 6.5, 7.6]:                                       # button presses
     SFX.append((f'{A2}/sfx_click.mp3', p - 0.05, 0.9, None, 0))
     SFX.append((f'{A2}/sfx_engine.mp3', p, 0.45, (0.2, 1.0), 0.4))
@@ -46,14 +60,20 @@ def add(path):
 
 
 labels = []
-for name, t in VO:
+for name, ts in VO:
+    t = to_out(ts)
+    if t is None:
+        continue
     i = add(f'{A2}/{name}')
     fc.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=mono,adelay={int(t * 1000)}:all=1[v{i}]')
     labels.append(f'[v{i}]')
 fc.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,asplit=2[vox][vsc]')
 
 labels = []
-for path, t, vol, trim, fo in SFX:
+for path, ts, vol, trim, fo in SFX:
+    t = to_out(ts)
+    if t is None:
+        continue
     i = add(path)
     f = ''
     if trim:
@@ -69,7 +89,7 @@ fc.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0[sfx]')
 m1, m2 = add(f'{A1}/music.mp3'), add(f'{A1}/music.mp3')
 fc.append(f'[{m1}:a]atrim=0:31.5,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[ma]')
 fc.append(f'[{m2}:a]atrim=2:9,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[mb]')
-fc.append('[ma][mb]acrossfade=d=1.0,volume=0.42,afade=t=out:st=35.4:d=1.2[mus]')
+fc.append(f'[ma][mb]acrossfade=d=1.0,volume=0.42,afade=t=out:st={DUR - 1.2:.2f}:d=1.2[mus]')
 fc.append('[vsc]aformat=channel_layouts=stereo[vsc2]')
 fc.append('[mus][vsc2]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=300[musd]')
 fc.append('[vox]aformat=channel_layouts=stereo[vox2]')

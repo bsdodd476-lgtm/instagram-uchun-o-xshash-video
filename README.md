@@ -27,7 +27,7 @@ Talablar: Node.js 22, Python 3 (numpy shart emas), FFmpeg, Playwright Chromium.
 
 ## 2-qism: «Ekipajni siz yig‘asiz»
 
-36.6 soniya. Bak to‘la, lekin raketa uchmaydi: kabinada hech kim yo‘q. 6 o‘rindan bittasi bolaniki,
+31.15 soniya (1-qism statistikasidan keyin qisqartirilgan: tomoshabinlar ~11-soniyada ketgan, shuning uchun tugma sahnasi olib tashlandi, boshidan olov va «2-QISM» belgisi, 6-soniyadan komment chaqiruvi). Bak to‘la, lekin raketa uchmaydi: kabinada hech kim yo‘q. 6 o‘rindan bittasi bolaniki,
 qolgan 5 tasi — kommentga ismini yozib, eng ko‘p layk olgan tomoshabinlarniki. Oxiri 3-qismga ilmoq.
 
 | Fayl | Vazifasi |
@@ -37,7 +37,7 @@ qolgan 5 tasi — kommentga ismini yozib, eng ko‘p layk olgan tomoshabinlarnik
 | `qism2/audio/` | 2-qism dublyaji va yangi effektlar (dvigatel, tugma, kabina muhiti). |
 
 ```bash
-SCENE=qism2/scene.html node render.js video qism2/video_raw.mp4 0 36.6
+SCENE=qism2/scene.html node render.js video qism2/video_raw.mp4 0 31.15   # EDL: scene.html va mix.py ichida
 python3 qism2/mix.py
 ffmpeg -i qism2/video_raw.mp4 -i qism2/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
   -movflags +faststart -shortest qism2/raketa_2-qism.mp4

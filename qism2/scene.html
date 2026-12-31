@@ -719,7 +719,7 @@ function boyState(t) {
 function rocketState(t) {
   const s = { y: 0, shake: 0, flame: 0 };
   if (t < 4.7) {
-    const on = seg(t, 0.35, 0.6);
+    const on = seg(t, 0.0, 0.12);
     s.flame = on * 1.05; s.shake = 0.07 * on; s.y = on * 0.05 * Math.abs(Math.sin(t * 25));
   } else if (t < 9.1) {
     for (const p of PRESSES) if (t >= p && t < p + 0.6) s.flame = Math.max(s.flame, 0.8 * (1 - seg(t, p + 0.25, p + 0.6)));
@@ -730,7 +730,7 @@ function rocketState(t) {
   return s;
 }
 
-window.renderFrame = function (tIn) {
+function renderSrc(tIn) {
   const T3 = Math.min(tIn, FREEZE);
   clouds.forEach(c => { c.userData.base = c.userData.base ?? c.position.x; c.position.x = c.userData.base + T3 * c.userData.speed; });
   const si = shotAt(T3); const shot = SHOTS[si]; const interior = shot[7];
@@ -747,7 +747,7 @@ window.renderFrame = function (tIn) {
   gaugeNeedle.rotation.z = 1.15;
   let press = 0; for (const p of PRESSES) if (T3 >= p && T3 < p + 0.25) press = Math.sin(seg(T3, p, p + 0.25) * Math.PI);
   redButton.position.y = 0.26 - 0.12 * press;
-  updateSmoke(T3, [[0.3, 4.6, 1.0], [5.35, 5.9, 0.15], [6.5, 7.05, 0.15], [7.6, 8.15, 0.15], [31.65, 33.0, 0.3]]);
+  updateSmoke(T3, [[-0.6, 4.6, 1.0], [5.35, 5.9, 0.15], [6.5, 7.05, 0.15], [7.6, 8.15, 0.15], [31.65, 33.0, 0.3]]);
   // cabin
   cabinLight.intensity = interior ? 14 : 0;
   for (let i = 0; i < 6; i++) {
@@ -775,7 +775,7 @@ window.renderFrame = function (tIn) {
   const k = ease === 'in' ? raw * raw * (1.4 - 0.4 * raw) : easeInOut(raw);
   camera.position.lerpVectors(p0, p1, k);
   const tgt = new THREE.Vector3().lerpVectors(q0, q1, k);
-  const sh = (T3 < 4.7 ? 0.12 * seg(T3, 0.35, 0.6) : 0) + (T3 >= 31.65 && T3 < FREEZE ? 0.08 : 0);
+  const sh = (T3 < 4.7 ? 0.12 * seg(T3, 0.0, 0.12) : 0) + (T3 >= 31.65 && T3 < FREEZE ? 0.08 : 0);
   camera.position.x += noise1(T3 * 25, 7) * sh; camera.position.y += noise1(T3 * 27, 8) * sh;
   camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(tgt);
   sun.target.position.set(3, 0, 3); sun.position.set(43, 70, 48);
@@ -789,6 +789,15 @@ window.renderFrame = function (tIn) {
   vignette();
   drawOverlay(tIn);
   return out.toDataURL('image/jpeg', 0.97);
+}
+// Edit list after 1-qism stats (viewers left after ~11 s): the button-press scene is cut and the
+// pauses trimmed. Output time t plays source time EDL[i][0] + (t - start of segment i).
+const EDL = [[0.15, 4.60], [9.15, 21.30], [21.45, 36.0]];
+window.EDL = EDL;
+window.renderFrame = function (t) {
+  let o = 0;
+  for (const [a, b] of EDL) { if (t < o + (b - a) - 1e-6) return renderSrc(a + (t - o)); o += b - a; }
+  const [a, b] = EDL[EDL.length - 1]; return renderSrc(b - 1e-3);
 };
 
 function pop(t, t0, dur = 0.28) { return backOut(clamp((t - t0) / dur)); }
@@ -798,7 +807,7 @@ const win = (t, a, b) => t >= a && t < b;
 function drawOverlay(t) {
   const flash = Math.max(win(t, 11.0, 11.35) ? 1 - Math.abs(t - 11.1) / 0.25 : 0, t > FREEZE ? 1 - seg(t, FREEZE, FREEZE + 0.2) : 0);
   // HUD: full tank first, then the crew counter
-  if (t < 11.1) hud(t, 1e6, { alpha: clamp((t - 0.25) / 0.2) });
+  if (t < 11.1) hud(t, 1e6, { alpha: clamp((t - 0.05) / 0.1) });
   else {
     const n = crewCount(Math.min(t, FREEZE - 0.001));
     let pulse = 0; if (win(t, 18.32, 18.8)) pulse = 1 - seg(t, 18.32, 18.8);
@@ -809,7 +818,7 @@ function drawOverlay(t) {
   if (t < 4.7) {
     const wob = Math.sin(t * 6) * 0.02;
     if (t < 1.98) {
-      txt('DVIGATEL', 540, 560, 128, { scale: pop(t, 0.46) * outFade(t, 1.88, 0.1), rot: wob });
+      txt('DVIGATEL', 540, 560, 128, { scale: pop(t, 0.05, 0.2) * outFade(t, 1.88, 0.1), rot: wob });
       txt('YONDI!', 540, 710, 160, { fill: '#3cff9a', scale: pop(t, 1.02) * outFade(t, 1.88, 0.1), rot: -wob });
     } else {
       txt('LEKIN...', 540, 560, 110, { scale: pop(t, 1.98) * outFade(t, 4.55) });
@@ -889,6 +898,17 @@ function drawOverlay(t) {
     txt('3-QISMDA', 540, 610, 160, { fill: Y, scale: pop(t, 33.11, 0.3) });
     txt('UCHAMIZ!', 540, 780, 140, { scale: pop(t, 33.78, 0.3) });
     rich([['Ismingizni ', '#fff'], ['kommentga', Y], [' yozing!', '#fff']], 540, 940, 52, { scale: pop(t, 34.8, 0.3) });
+  }
+  if (t < 4.6) { ctx.save(); ctx.fillStyle = Y; ctx.beginPath(); ctx.roundRect(70, 200, 230, 76, 38); ctx.fill(); ctx.restore(); txt('2-QISM', 185, 240, 46, { fill: NAVY, stroke: Y, sw: 0.05, shadow: false }); }
+  if (t >= 11.7 && t < FREEZE && !win(t, 23.38, 27.0)) {
+    const a = clamp((t - 11.7) / 0.3) * outFade(t, FREEZE - 0.15, 0.15); const bob = 1 + 0.04 * Math.sin(t * 5);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(540, 1420); ctx.scale(bob, bob);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.roundRect(-360, -46 + 8, 720, 92, 46); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-360, -46, 720, 92, 46); ctx.fill();
+    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(-305, 0, 32, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-305, -3, 19, 15, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-315, 9); ctx.lineTo(-321, 21); ctx.lineTo(-303, 12); ctx.fill();
+    ctx.fillStyle = NAVY; ctx.font = '900 40px Montserrat'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Kommentga ismingiz = o‘rin', -255, 3);
+    ctx.restore();
   }
   if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.6})`; ctx.fillRect(0, 0, W, H); }
   SUBS.forEach(([parts, a, b], i) => subtitle(parts, t, a, i + 1 < SUBS.length ? Math.min(b, SUBS[i + 1][1] - 0.07) : b));
