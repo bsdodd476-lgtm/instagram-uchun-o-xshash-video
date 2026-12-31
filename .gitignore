@@ -10,3 +10,4 @@ render.log
 .env.*
 qism3/crew_detail.json
 qism3/sheet.jpg
+__pycache__/
