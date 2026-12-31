@@ -56,7 +56,12 @@ ismlar o‘qiladimi, kadrdan chiqib ketmaganmi.
 ## 5. Saqlash
 `git add qism3/crew.json qism3/audio` → commit → `git push origin main`.
 
-## 6. Joylash (08:00 UTC dan keyin)
+## 6. Joylashdan oldin qayta tekshirish (~07:55 UTC)
+Foydalanuvchi so‘ragan: joylashdan oldin kommentlarni yana bir marta o‘qib, top-5 ni qayta hisobla.
+Ismlar yoki tartibi o‘zgargan bo‘lsa, 3–5-qadamlarni takrorla va yangi videoni joyla.
+Joylash ~25 daqiqaga kechikishi mumkin. O‘zgarmagan bo‘lsa, 08:00 UTC da joyla.
+
+## 7. Joylash (08:00 UTC dan keyin)
 1. `instagram_upload_video` ni chaqir, keyin
    `curl -sS -F 'file=@qism3/raketa_3-qism.mp4;type=video/mp4' '<link>'` bilan yukla.
    «keeping as many uploaded videos» javobi kelsa, 90 soniyadan keyin qayta urin.
