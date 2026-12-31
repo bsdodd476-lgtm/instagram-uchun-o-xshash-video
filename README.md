@@ -42,3 +42,15 @@ python3 qism2/mix.py
 ffmpeg -i qism2/video_raw.mp4 -i qism2/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
   -movflags +faststart -shortest qism2/raketa_2-qism.mp4
 ```
+
+## «Tandirdan chiqqan sir» (alohida video)
+
+25.8 soniya, sirli hikoya: yaltiroq non → ichida xarita → eski chinor tagida sandiq → «Ichida nima bor? 1, 2 yoki 3 — kommentga yozing!».
+Raketa seriyasi statistikasidan keyin qilingan: hikoya va bitta raqamli savol, boshidan harakat.
+
+```bash
+SCENE=tandir/scene.html node render.js video tandir/video_raw.mp4 0 25.8
+python3 tandir/mix.py
+ffmpeg -i tandir/video_raw.mp4 -i tandir/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -ar 48000 \
+  -movflags +faststart -shortest tandir/tandir_siri.mp4
+```
