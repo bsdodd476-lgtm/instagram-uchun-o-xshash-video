@@ -65,3 +65,14 @@ Joylash kunidagi qadamlar `qism3/ERTAGA.md` da.
 ```bash
 bash qism3/build.sh      # render + mix + mux -> qism3/raketa_3-qism.mp4
 ```
+
+## Vositalar (tools/install-tools.sh)
+
+Claude Code plaginlari, skill’lar va dasturlarni bir buyruq bilan o‘rnatadi (qayta ishga tushirsa ham xavfsiz):
+linkedin-skills, replica-skill, lemo-opuscar, earshot, Agent-Reach, claude-mem, rea, claude-code-setup (plaginlar);
+hairline, strix va Clipwing (real-sfx, hyperframes-to-after-effects) skill’lari; strix, earshot, agent-reach,
+claude-mem dasturlari; `/home/user/OpenMontage` va `/home/user/freellmapi` loyihalari; `@lucasmarkes/hairline` npm paketi.
+
+```bash
+bash tools/install-tools.sh
+```
