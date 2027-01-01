@@ -76,3 +76,15 @@ claude-mem dasturlari; `/home/user/OpenMontage` va `/home/user/freellmapi` loyih
 ```bash
 bash tools/install-tools.sh
 ```
+
+## Tandirdan chiqqan sir — 2-qism (`tandir2/`)
+
+Sandiq ochiladi: ichi oltin. Bitta tanga yumalab ketadi, yoriladi va ajdarcha tuxumiga aylanadi;
+tuxum ichidan ikki ko‘z qaraydi. Oxirida «Ajdarchaga ism qo‘ying» chaqirig‘i (eng ko‘p layk olgan ism 3-qismda).
+Sahna `tandir/scene.html` ning 1–499-qatorlari (hovli, bola, sandiq) ustiga qurilgan.
+
+```bash
+python3 tandir2/mix.py
+SCENE=tandir2/scene.html node render.js video tandir2/video_raw.mp4 0 25.0
+ffmpeg -i tandir2/video_raw.mp4 -i tandir2/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k tandir2/tandir_siri_2.mp4
+```
