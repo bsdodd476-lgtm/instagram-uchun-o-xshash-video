@@ -88,3 +88,15 @@ python3 tandir2/mix.py
 SCENE=tandir2/scene.html node render.js video tandir2/video_raw.mp4 0 25.0
 ffmpeg -i tandir2/video_raw.mp4 -i tandir2/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k tandir2/tandir_siri_2.mp4
 ```
+
+## Tandirdan chiqqan sir — 3-qism (`tandir3/`)
+
+Tuxum yoriladi, ichidan ajdarcha chiqadi. Kommentlarda eng ko‘p layk olgan ism — **Nosvoy** — unga qo‘yiladi.
+Nosvoy aksiradi, olov tandirni yoqib yuboradi, tandir ichida sirli narsa ko‘rinadi. Oxirida «Nosvoy nima yeydi?» savoli (javobi 4-qismda).
+Sahna `tandir/scene.html` ning 1–499-qatorlari va `tandir2` dagi sandiq/tuxum obyektlari ustiga qurilgan.
+
+```bash
+python3 tandir3/mix.py
+SCENE=tandir3/scene.html node render.js video tandir3/video_raw.mp4 0 21.7
+ffmpeg -i tandir3/video_raw.mp4 -i tandir3/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k tandir3/tandir_siri_3.mp4
+```
